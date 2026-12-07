@@ -5,6 +5,11 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
 ![Tests](https://img.shields.io/badge/tests-358%20passed-2f6b4f.svg)
+[![GitHub stars](https://img.shields.io/github/stars/achen20030701/StudyUp?style=social&label=Star)](https://github.com/achen20030701/StudyUp/stargazers)
+
+**⭐ 如果这个项目对你有用，点个 Star 支持一下** —— 每一颗星都是继续更新的动力。
+
+[⭐ Star](https://github.com/achen20030701/StudyUp/stargazers) · [🐛 报告 Bug](https://github.com/achen20030701/StudyUp/issues/new) · [💬 讨论区](https://github.com/achen20030701/StudyUp/discussions) · [📦 版本发布](https://github.com/achen20030701/StudyUp/releases) · [🔀 路线图](#路线图)
 
 > 学习任何学科（数学 / 英语 / 历史 / 编程…）：AI 测量起点 → 规划 → 逐步教学 → 练习巩固。英语额外提供「打字背单词」模块。
 >
