@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   StudyUp 设计令牌 —— 「安静的书桌」
+   原则：纸灰底 + 墨字 + 松绿唯一强调色；衬线标题承载书卷气；
+   结构靠留白与细分隔线，不靠卡片堆砌；动效只留功能性。
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --font-sans:
+    "Inter", "Segoe UI", system-ui, -apple-system, "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --font-serif:
+    "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia,
+    serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  /* 基础色 */
+  --color-ink: #191c22; /* 主文字 */
+  --color-graphite: #5a6172; /* 次要文字 */
+  --color-faint: #767d8c; /* 弱提示（压深一档：白底约 3.5:1，弱文字与输入边界都可辨） */
+  --color-paper: #f4f5f7; /* 应用底色 */
+  --color-surface: #ffffff; /* 浮层面 */
+  --color-hair: #e3e5ea; /* 细分隔线 */
+
+  /* 强调色（全局唯一）：松绿 */
+  --color-pine: #2f6b4f;
+  --color-pine-deep: #24523c;
+  --color-pine-soft: #e9f1ec;
+
+  /* 实心松绿按钮（承载白字）：白字对比锚点 ≥4.5:1。
+     浅色与 pine/pine-deep 同值；深色另取深档（见 [data-theme="dark"]），亮档留给文字/描边 */
+  --color-pine-solid: #2f6b4f;
+  --color-pine-solid-deep: #24523c;
+
+  /* 语义色：仅错误/警示 */
+  --color-clay: #b34a32;
+  --color-clay-soft: #f6ebe8;
+
+  /* 兼容存量类名：brand-* 全部指向松绿色阶 */
+  --color-brand-50: #e9f1ec;
+  --color-brand-100: #d3e3da;
+  --color-brand-500: #2f6b4f;
+  --color-brand-600: #285c44;
+  --color-brand-700: #204a37;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  /* 背景层次：细腻噪点纸纹 + 松绿光影晕染（低对比，不抢内容） */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
+    radial-gradient(1100px 520px at 88% -12%, rgba(47, 107, 79, 0.07), transparent 62%),
+    radial-gradient(900px 480px at -12% 108%, rgba(47, 107, 79, 0.05), transparent 58%),
+    linear-gradient(180deg, #f6f7f9 0%, var(--color-paper) 40%, #eef0f3 100%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  letter-spacing: 0.01em;
+}
+
+::selection {
+  background: var(--color-pine-soft);
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 2px;
+}
+
+/* 滚动条轻量化（WebKit） */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #ccd0d8;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 动效克制：只保留流式光标与内容淡入 */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade-in {
+  animation: fade-in 0.15s ease-out;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.stream-cursor {
+  animation: blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .stream-cursor {
+    animation: none;
+  }
+}
+
+/* 原生控件配色基准：浅色也显式声明 color-scheme——系统是深色时，
+   select 弹层/滚动条若跟系统画就会「黑底黑字」，必须跟着页面主题走 */
+:root {
+  color-scheme: light;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   深色模式：「夜里的安静书桌」
+   data-theme 由 hooks/useTheme 写在 <html> 上；这里翻转 @theme 令牌，
+   text-ink / bg-paper / border-hair 等类名全部自动跟随，无需逐组件修改。
+   原则同亮色：非纯黑纯白，低对比层次，不引入额外色彩。
+   ───────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  /* 原生控件（表单、滚动条）跟随深色 */
+  color-scheme: dark;
+
+  /* 基础色：亮字 + 深底 + 深卡片 */
+  --color-ink: #e8eaee; /* 主文字 */
+  --color-graphite: #a6adbb; /* 次要文字 */
+  --color-faint: #7e8695; /* 弱提示 */
+  --color-paper: #14161b; /* 应用底色 */
+  --color-surface: #1c1f26; /* 浮层面 */
+  --color-hair: #2c313b; /* 细分隔线 */
+
+  /* 强调色：松绿整体提亮一档，保证深底上的对比度 */
+  --color-pine: #489570;
+  --color-pine-deep: #3a7c5c;
+  --color-pine-soft: #22332b;
+
+  /* 实心按钮底色：白字对比需 ≥4.5:1，比亮档再压深两级（白字约 5:1 / hover 约 6.3:1）；
+     --color-pine 亮档不动，继续给 text-pine / border-pine 用 */
+  --color-pine-solid: #3a7c5c;
+  --color-pine-solid-deep: #2f6b4f;
+
+  /* 语义色：clay 同步提亮 */
+  --color-clay: #e08a72;
+  --color-clay-soft: #35221d;
+
+  /* 兼容存量类名：brand-* 仍指向松绿色阶 */
+  --color-brand-50: #22332b;
+  --color-brand-100: #2c4437;
+  --color-brand-500: #47936e;
+  --color-brand-600: #6fbb96;
+  --color-brand-700: #a5d4b8;
+}
+
+/* 深色下的背景层次：与亮色同构，噪点与光影进一步压低，避免大面积发光 */
+[data-theme="dark"] body {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
+    radial-gradient(1100px 520px at 88% -12%, rgba(88, 156, 120, 0.05), transparent 62%),
+    radial-gradient(900px 480px at -12% 108%, rgba(88, 156, 120, 0.035), transparent 58%),
+    linear-gradient(180deg, #191c22 0%, var(--color-paper) 40%, #101216 100%);
+}
+
+/* 深色下选中色、焦点圈、滚动条同步调整 */
+[data-theme="dark"] ::selection {
+  /* 比 pine-soft 再亮一点，保证选中段落可辨 */
+  background: #2c4a3a;
+}
+
+[data-theme="dark"] input:focus-visible,
+[data-theme="dark"] button:focus-visible,
+[data-theme="dark"] a:focus-visible,
+[data-theme="dark"] textarea:focus-visible,
+[data-theme="dark"] select:focus-visible {
+  /* 焦点圈比 pine 略亮，深底上更清晰 */
+  outline-color: #57a67f;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #3a414d;
+}
+
+/* 原生下拉选项：两主题都强制与页面同底同字，弹层配色不随系统漂移 */
+select option {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* 原生下拉本体：闭合态同样跟令牌走，与弹层一致（.field-line 里的下拉仍透明走下划线式） */
+select {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* 实心松绿按钮（bg-pine + 白字）走「实心档」：白字对比锚点 ≥4.5:1。
+   浅色两档与 pine/pine-deep 同值、观感不变；深色换深档，白字从约 3.6:1 提到约 5:1。
+   禁用态不参与（交给各按钮的 disabled: 样式），启用态颜色/交互不变 */
+.bg-pine.text-white:not(:disabled) {
+  background-color: var(--color-pine-solid);
+}
+.bg-pine.text-white:not(:disabled):hover {
+  background-color: var(--color-pine-solid-deep);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   细节收尾：链接下划线偏移、品牌「书签线」记忆点
+   ───────────────────────────────────────────────────────────── */
+:where(a, button) {
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+/* 品牌记忆点：字标/教学页标题下的一段短松绿书签线（唯一一处装饰细节） */
+.brand-mark {
+  position: relative;
+}
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  left: 0.06em;
+  bottom: -0.22em;
+  width: 0.72em;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-pine);
+  opacity: 0.9;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   「学习手帐」书卷公共件（方案 B）：kicker 小标 / 点线分隔 / 页边批注 / 书签布条
+   颜色一律走 @theme 令牌，深浅色两用；页面只组合、不写死色。
+   ───────────────────────────────────────────────────────────── */
+
+/* 章节小标：字距拉开的安静小字 */
+.kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  color: var(--color-graphite);
+  text-transform: uppercase;
+}
+
+/* 目录/表单的点线连接（书页目录行） */
+.rule-dot {
+  border-bottom: 1px dotted var(--color-hair);
+}
+
+/* 书页天头地脚细线，左端可加一段松绿短线做锚点 */
+.rule-line {
+  border-top: 1px solid var(--color-hair);
+}
+.rule-line::before {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  background: var(--color-pine);
+  border-radius: 1px;
+  transform: translateY(-1px);
+}
+
+/* 页边批注：左松绿短线 + 行间 1.75 */
+.margin-note {
+  border-left: 2px solid var(--color-pine);
+  padding-left: 1rem;
+  line-height: 1.75;
+}
+
+/* 书签布条：纯 CSS 竖条 + 燕尾 */
+.book-mark {
+  position: relative;
+  width: 10px;
+  border-radius: 2px;
+  background: var(--color-pine);
+}
+.book-mark::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 0;
+  border-left: 5px solid var(--color-pine);
+  border-right: 5px solid var(--color-pine);
+  border-bottom: 12px solid transparent;
+}
+
+/* 开卷卡下划线式输入：聚焦转松绿（配合 placeholder 走 faint）。
+   下划线是「可输入边界」，必须可辨（对比 ≥3:1）：hair 在纸灰底上只有约 1.1:1，
+   压到 faint 一档（纸灰底约 3.7:1 / 白底约 4.1:1），仍是 1px 发丝线，书卷气不变 */
+.field-line {
+  border-bottom: 1px solid var(--color-faint);
+  padding: 0.35rem 0.15rem;
+  transition: border-color 0.18s ease;
+}
+.field-line:focus-within {
+  border-color: var(--color-pine);
+}
+.field-line input,
+.field-line select {
+  background: transparent;
+  border: 0;
+  outline: none;
+  width: 100%;
+}
+.field-line input::placeholder {
+  color: var(--color-faint);
+}

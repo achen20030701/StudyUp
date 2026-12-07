@@ -1,0 +1,54 @@
+{
+  "name": "studyup",
+  "private": true,
+  "version": "0.1.0",
+  "description": "StudyUp —— 什么都能学的 AI 学习工作台：测量→规划→教学→练习闭环，全学科 + 打字背单词，FSRS 记忆曲线，知识图谱沉淀。免费开源，数据全本地，只花你自己的 API 费。",
+  "keywords": [
+    "ai",
+    "education",
+    "learning",
+    "spaced-repetition",
+    "fsrs",
+    "vocabulary",
+    "knowledge-graph",
+    "offline-first",
+    "pwa",
+    "openai-compatible"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dexie": "^4.0.10",
+    "katex": "^0.19.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.0",
+    "ts-fsrs": "^5.2.3",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.7"
+  }
+}

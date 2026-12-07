@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="StudyUp">
+  <!-- 松绿圆角方底（品牌主色 #2f6b4f） -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="#2f6b4f" />
+  <!-- 白色书本线条：书脊 + 左右两页，圆头描边 -->
+  <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 46 V90" />
+    <path d="M64 52 C 56 44 43 41 31 42 V84 C 43 83 56 86 64 93" />
+    <path d="M64 52 C 72 44 85 41 97 42 V84 C 85 83 72 86 64 93" />
+  </g>
+</svg>

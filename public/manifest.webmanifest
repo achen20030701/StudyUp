@@ -1,0 +1,17 @@
+{
+  "name": "StudyUp",
+  "short_name": "StudyUp",
+  "description": "StudyUp 自学工作台：单词、笔记与练习一体化，可安装到桌面离线使用。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#2f6b4f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

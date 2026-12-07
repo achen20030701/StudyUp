@@ -1,0 +1,9 @@
+node_modules/
+dist/
+refs/
+.claude/
+.memsearch/
+docs/shots/
+docs/mockups/
+*.local
+.DS_Store
