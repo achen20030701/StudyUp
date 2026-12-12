@@ -124,12 +124,26 @@ server {
   location / {
     try_files $uri $uri/ /index.html;
   }
+
+  # 服务器同步（可选）：给 StudyUp 开一个 WebDAV 目录存数据快照，
+  # 设置页填 https://studyup.example.com/dav/studyup/ 即可自动同步。
+  location /dav/ {
+    alias /var/webdav/studyup/;
+    dav_methods PUT DELETE MKCOL COPY MOVE;
+    autoindex off;
+    # 创建目录需要：sudo mkdir -p /var/webdav/studyup && sudo chown -R www-data:www-data /var/webdav
+    auth_basic "StudyUp DAV";
+    auth_basic_user_file /etc/nginx/.htpasswd-studyup;  # htpasswd -c 生成
+  }
 }
 ```
+
+开启 HTTPS 后（certbot 一行），把 WebDAV 地址填进 StudyUp 的 **设置 → 同步**，数据快照就自动存到你自己的服务器：改动 30 秒内自动上传，换设备打开自动合并恢复。
 
 ## 数据与隐私
 
 - 学习数据：IndexedDB（词本、学习记录、知识图谱、设置），全部留在本机。
+- 服务器同步（可选）：设置 → 同步，填自己的 WebDAV 目录后自动上传 / 恢复数据快照；同步配置只存本机，快照默认脱敏（API 密钥不上服务器）。
 - 备份：设置 → 导出 / 导入 JSON；学习内容可整包导出为「课程包」分享。
 - 模型请求：只发给**你自己配置的**模型端点；无任何第三方统计 / 上报 / 账号系统。
 - API Key 只存本机浏览器。注意：导入的书籍 / 网页内容会作为上下文发给你配置的模型（提示注入风险请只导入可信内容）。
@@ -140,7 +154,7 @@ server {
 - [ ] Playwright E2E 测试
 - [ ] 移动端体验打磨
 - [ ] Anki 卡组导入
-- [ ] 多端同步（自选网盘 / WebDAV，仍不落官方服务器）
+- [x] 多端同步（WebDAV 自动同步，数据存你自己的服务器）
 
 欢迎 Issue 和 PR。
 

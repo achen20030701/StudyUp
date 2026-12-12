@@ -4,6 +4,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { ConfigProvider, useConfig } from "./config-context";
 import { TracksProvider, useTracks } from "./track-context";
 import { useTheme } from "./hooks/useTheme";
+import { startAutoSync } from "./sync/sync";
 import SetupPage from "./pages/SetupPage";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -244,6 +245,10 @@ function Shell() {
 export default function App() {
   // 挂载主题：内部同步写 <html data-theme>，刷新不闪屏
   useTheme();
+  // 服务器同步（WebDAV）：装数据变更钩子 + 自动同步一次（未配置时静默跳过）
+  useEffect(() => {
+    void startAutoSync();
+  }, []);
   return (
     <ConfigProvider>
       <TracksProvider>

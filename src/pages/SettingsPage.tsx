@@ -20,6 +20,16 @@ import {
   setSetting,
   type SnapshotSummary,
 } from "../store/db";
+import {
+  getSyncStatus,
+  loadSyncSettings,
+  onSyncStatus,
+  pullFromServer,
+  pushToServer,
+  saveAndTest,
+  saveSyncSettings,
+  type SyncStatus,
+} from "../sync/sync";
 
 // 用量统计（设置 key "usage"）：只负责显示，不参与计费
 interface UsageStats {
@@ -200,6 +210,87 @@ export default function SettingsPage() {
       setMsg({ ok: false, text: err instanceof AiError ? err.message : `连接失败：${(err as Error).message}` });
     } finally {
       setBusy(false);
+    }
+  }
+
+  // 服务器同步（WebDAV）：配置存 localStorage（设备本地，不进备份文件）
+  const [syncUrl, setSyncUrl] = useState("");
+  const [syncUser, setSyncUser] = useState("");
+  const [syncPass, setSyncPass] = useState("");
+  const [syncAuto, setSyncAuto] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
+
+  useEffect(() => {
+    const c = loadSyncSettings();
+    if (c) {
+      setSyncUrl(c.url);
+      setSyncUser(c.username);
+      setSyncPass(c.password);
+      setSyncAuto(c.autoSync);
+    }
+    setSyncStatus(getSyncStatus());
+    return onSyncStatus(setSyncStatus);
+  }, []);
+
+  /** 自动同步开关：已保存过配置就立即生效，否则等「测试并保存」一起落盘 */
+  function setAutoAndPersist(v: boolean) {
+    setSyncAuto(v);
+    const c = loadSyncSettings();
+    if (c) {
+      saveSyncSettings({ ...c, autoSync: v });
+      setSyncMsg({ ok: true, text: v ? "自动同步已开启。" : "自动同步已关闭。" });
+    }
+  }
+
+  async function saveSync() {
+    if (!syncUrl.trim()) {
+      setSyncMsg({ ok: false, text: "请填写 WebDAV 目录地址。" });
+      return;
+    }
+    setSyncBusy(true);
+    try {
+      await saveAndTest({
+        url: syncUrl.trim(),
+        username: syncUser.trim(),
+        password: syncPass,
+        autoSync: syncAuto,
+      });
+      setSyncMsg({ ok: true, text: "连接成功，配置已保存。" });
+    } catch (err) {
+      setSyncMsg({ ok: false, text: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
+  async function manualPush() {
+    setSyncBusy(true);
+    try {
+      const { uploaded } = await pushToServer();
+      setSyncMsg({
+        ok: true,
+        text: uploaded ? "已同步到服务器。" : "本地还没有学习数据，跳过上传。",
+      });
+    } catch (err) {
+      setSyncMsg({ ok: false, text: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
+  async function manualPull() {
+    if (!window.confirm("从服务器合并恢复？只补充本地没有的数据，不会覆盖已有记录。")) return;
+    setSyncBusy(true);
+    try {
+      const { restored } = await pullFromServer();
+      setSyncMsg({ ok: true, text: restored ? "已从服务器合并恢复。" : "服务器上还没有备份。" });
+      void refreshData();
+    } catch (err) {
+      setSyncMsg({ ok: false, text: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setSyncBusy(false);
     }
   }
 
@@ -562,6 +653,75 @@ export default function SettingsPage() {
           )}
         </div>
         <p className="mt-2 text-xs text-faint">恢复会清空当前全部数据并替换为快照内容，点击后会二次确认。</p>
+      </Section>
+
+      {/* ── 同　步 ───────────────────────────────── */}
+      <Section
+        title="同　步"
+        desc="把学习数据自动同步到你自己的服务器（WebDAV 目录），换设备或重装后自动恢复。配置只保存在本机浏览器，不进备份文件。"
+      >
+        <FieldLine label="服务地址">
+          <input
+            value={syncUrl}
+            onChange={(e) => setSyncUrl(e.target.value)}
+            spellCheck={false}
+            placeholder="https://example.com/dav/studyup/"
+            className="text-sm text-ink"
+          />
+        </FieldLine>
+        <FieldLine label="用户名">
+          <input
+            value={syncUser}
+            onChange={(e) => setSyncUser(e.target.value)}
+            spellCheck={false}
+            autoComplete="off"
+            className="text-sm text-ink"
+          />
+        </FieldLine>
+        <FieldLine label="密码">
+          <input
+            value={syncPass}
+            onChange={(e) => setSyncPass(e.target.value)}
+            type="password"
+            autoComplete="off"
+            className="text-sm text-ink"
+          />
+        </FieldLine>
+        <SegLine label="自动同步">
+          <button type="button" onClick={() => setAutoAndPersist(true)} className={segCls(syncAuto)}>
+            开
+          </button>
+          <button type="button" onClick={() => setAutoAndPersist(false)} className={segCls(!syncAuto)}>
+            关
+          </button>
+        </SegLine>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button type="button" disabled={syncBusy} onClick={() => void saveSync()} className={PILL_CLASS}>
+            {syncBusy ? "处理中…" : "测试并保存"}
+          </button>
+          <button type="button" disabled={syncBusy} onClick={() => void manualPush()} className={PILL_GHOST_CLASS}>
+            立即同步
+          </button>
+          <button type="button" disabled={syncBusy} onClick={() => void manualPull()} className={PILL_GHOST_CLASS}>
+            从服务器恢复
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-faint">
+          自动同步开启后：数据改动 30 秒内自动上传；启动时若服务器上数据更新，会自动合并回来（不覆盖本地已有记录）。
+          本地没有数据时不会上传，避免空备份覆盖服务器上的好数据。
+        </p>
+        {syncStatus?.lastSyncAt ? (
+          <p className="mt-2 text-xs text-graphite">
+            上次同步：{new Date(syncStatus.lastSyncAt).toLocaleString("zh-CN")}
+          </p>
+        ) : null}
+        {syncMsg ? (
+          <p className={`mt-3 text-sm ${syncMsg.ok ? "text-pine" : "text-clay"}`}>{syncMsg.text}</p>
+        ) : syncStatus?.message ? (
+          <p className={`mt-3 text-sm ${syncStatus.state === "error" ? "text-clay" : "text-graphite"}`}>
+            {syncStatus.message}
+          </p>
+        ) : null}
       </Section>
 
       {/* ── 数　据 ───────────────────────────────── */}
